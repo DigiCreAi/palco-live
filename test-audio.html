@@ -217,11 +217,7 @@ async function t4() {
   try {
     const c = ensureCtx();
     esito('e4', 'Carico il banco strumenti…', true);
-    const ab = await (await fetch('soundfont/TimGM6mb.sf2')).arrayBuffer();
-    const parsed = SF2.parse(ab);
-    const p = new SF2.Sf2Player(c);
-    p.load(parsed);
-    /* 12 note vere in sequenza + 3 accordi, come in un brano */
+    /* 12 note vere in sequenza + 2 note basse, come in un brano */
     const notes = [];
     const scala = [60, 62, 64, 65, 67, 69, 71, 72, 71, 69, 67, 64];
     for (let i = 0; i < scala.length; i++) {
@@ -229,8 +225,12 @@ async function t4() {
     }
     notes.push({ t: 2.4, dur: 1.2, midi: 48, vel: 90, ch: 0, off: 3.6 });
     notes.push({ t: 6.4, dur: 1.2, midi: 55, vel: 90, ch: 0, off: 7.6 });
-    p.notes = notes;
-    p.play(0);
+    const brano = { notes: notes, progChanges: [], duration: 11 };
+    const p = new SF2.Sf2Player(c);
+    await p.ensureReady('soundfont/TimGM6mb.sf2', brano);
+    if (p.out) p.out.connect(c.destination);
+    p.load(brano);
+    await p.play(0);
     esito('e4', 'In ascolto (12 s)… senti scatti?', true);
     setTimeout(() => {
       try { p.stop(); } catch (e) {}
