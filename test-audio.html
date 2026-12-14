@@ -48,6 +48,15 @@
 </div>
 
 <div class="card">
+  <div class="k">Test 4 · Motore karaoke vero (12 secondi, SENZA interfaccia)</div>
+  <button onclick="t4()">▶ Avvia note vere con il banco strumenti</button>
+  <div class="esito" id="e4">—</div>
+  <div class="note">Le vere note del karaoke (banco TimGM leggero) senza testo, senza punteggi, senza grafica.
+    Se scatta QUI → la colpa è del motore di sintesi (e lo sistemo).
+    Se è LISCIO → il motore va benissimo e la colpa è dell'interfaccia del karaoke durante il brano.</div>
+</div>
+
+<div class="card">
   <div class="k">Monitor continuo · scatti rilevati</div>
   <div id="mon" class="neutro">
     Interruzioni dell'audio rilevate: <b id="drop">0</b><br>
@@ -58,6 +67,7 @@
   <div class="note">Parte da solo. Le «interruzioni» sono casi in cui il telefono non è riuscito a mandare audio in tempo reale: è il numero che conta.</div>
 </div>
 
+<script src="js/sf2.js"></script>
 <script>
 'use strict';
 let ctx = null, monAttivo = false, drop = 0, lag = 0;
@@ -200,6 +210,35 @@ function t3() {
     } catch (e) {}
     esito('e3', 'Fatto. LISCIO? Allora gli effetti sono puliti.', true);
   }, 3000);
+}
+
+/* ---- Test 4: il vero motore SF2, senza interfaccia ---- */
+async function t4() {
+  try {
+    const c = ensureCtx();
+    esito('e4', 'Carico il banco strumenti…', true);
+    const ab = await (await fetch('soundfont/TimGM6mb.sf2')).arrayBuffer();
+    const parsed = SF2.parse(ab);
+    const p = new SF2.Sf2Player(c);
+    p.load(parsed);
+    /* 12 note vere in sequenza + 3 accordi, come in un brano */
+    const notes = [];
+    const scala = [60, 62, 64, 65, 67, 69, 71, 72, 71, 69, 67, 64];
+    for (let i = 0; i < scala.length; i++) {
+      notes.push({ t: i * 0.8, dur: 0.7, midi: scala[i], vel: 100, ch: 0, off: i * 0.8 + 0.7 });
+    }
+    notes.push({ t: 2.4, dur: 1.2, midi: 48, vel: 90, ch: 0, off: 3.6 });
+    notes.push({ t: 6.4, dur: 1.2, midi: 55, vel: 90, ch: 0, off: 7.6 });
+    p.notes = notes;
+    p.play(0);
+    esito('e4', 'In ascolto (12 s)… senti scatti?', true);
+    setTimeout(() => {
+      try { p.stop(); } catch (e) {}
+      esito('e4', 'Fatto. LISCIO → il motore è pulito, guarda l\'interfaccia. SCATTI → è il motore.', true);
+    }, 12000);
+  } catch (e) {
+    esito('e4', 'Errore: ' + e.message, false);
+  }
 }
 </script>
 </body>
