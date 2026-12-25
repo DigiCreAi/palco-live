@@ -10,7 +10,7 @@
   const $ = id => document.getElementById(id);
 
   /* versione dell'app: compare sul pulsante «Aggiorna» */
-  const VERSIONE = 'v95.7';
+  const VERSIONE = 'v95.9';
 
   /* ---------------- stato ---------------- */
   const S = {
@@ -3683,6 +3683,14 @@
           try { localStorage.removeItem('palco-agg-provata'); } catch (e) { /* noop */ }
           return;
         }
+        /* v95.9 — anti-loop rafforzato: se per questa versione remota abbiamo
+           GIÀ fatto il tentativo automatico e la differenza resta (cache vecchia
+           o file non allineati), non mostriamo più il banner a ogni apertura:
+           niente ricarichi/aggiornamenti a raffica. Resta il pulsante
+           «Aggiorna» nel menù per chi vuole riprovare a mano. */
+        let giaProvata = null;
+        try { giaProvata = localStorage.getItem('palco-agg-provata'); } catch (e) { /* noop */ }
+        if (giaProvata === remota) return;
         const S = window.PALCO && window.PALCO.S;
         const inRiproduzione = S && (S.playing || (S.song && S.song.playing));
         let barra = document.getElementById('auto-aggiorna');
