@@ -10,7 +10,7 @@
   const $ = id => document.getElementById(id);
 
   /* versione dell'app: compare sul pulsante «Aggiorna» */
-  const VERSIONE = 'v95.9';
+  const VERSIONE = 'v95.10';
 
   /* ---------------- stato ---------------- */
   const S = {
@@ -2517,7 +2517,7 @@
     try {
       c.basiSet = new Set(c.basi.map(b => b.slug));
       c.basiBySlug = new Map(c.basi.map(b => [b.slug, b]));
-      if (window.homeBasi) window.homeBasi(c.basi.filter(b => b && b.file).length);
+      if (window.homeBasi) window.homeBasi((c.items || []).filter(x => x && x.mie).length);
     } catch (e) { /* noop */ }
     toast(n === 1 ? 'Base aggiunta tra le tue basi ✓' : n + ' basi aggiunte tra le tue basi ✓', 3400);
     const st = $('catalog-status');
@@ -2545,7 +2545,7 @@
       c.basiSet = new Set(c.basi.map(b => b.slug));
       c.basiBySlug = new Map(c.basi.map(b => [b.slug, b]));
       c.loaded = true;
-      if (window.homeBasi) window.homeBasi(c.basi.filter(b => b && b.file).length);
+      if (window.homeBasi) window.homeBasi((c.items || []).filter(x => x && x.mie).length);
     } catch (e) { /* IndexedDB non disponibile: la sessione resta utilizzabile */ }
   }
 
@@ -2568,7 +2568,7 @@
     c.basiSet = new Set(c.basi.map(b => b.slug));
     c.basiBySlug = new Map(c.basi.map(b => [b.slug, b]));
     /* home minimal: il catalogo/serata riappaiono solo con basi proprie (v66) */
-    try { if (window.homeBasi) window.homeBasi(c.basi.filter(b => b && b.file).length); } catch (e) { /* noop */ }
+    try { if (window.homeBasi) window.homeBasi((c.items || []).filter(x => x && x.mie).length); } catch (e) { /* noop */ }
     return c.basi;
   }
 
